@@ -318,10 +318,10 @@
       <div class="row">
         <input type="text" id="choreTitleInp" placeholder="Cth: Kemas mainan / Sapu lantai">
         <select id="choreAssigneeSel" style="max-width:110px;">
-          <option value="Mama">Mama</option>
-          <option value="Ayah">Ayah</option>
-          <option value="Kai">Kai</option>
-          <option value="Hud">Hud</option>
+          <option value="Ibu">Ibu</option>
+          <option value="Abah">Abah</option>
+          <option value="Ajmal">Ajmal</option>
+          <option value="Qaiser">Qaiser</option>
         </select>
       </div>
       <div class="row">
@@ -378,7 +378,7 @@
         <input type="number" id="moneyAmtInp" placeholder="Jumlah RM">
       </div>
       <div class="row">
-        <input type="text" id="moneyDescInp" placeholder="Butiran (cth: Barang dapur / Bil / Mama chip-in)">
+        <input type="text" id="moneyDescInp" placeholder="Butiran (cth: Barang dapur / Bil / Chip-in)">
         <button class="btn-main" onclick="addMoneyEntry()">Catat</button>
       </div>
       <ul id="moneyListUl"></ul>
@@ -403,10 +403,10 @@
         <div class="cal-grid" id="calGrid"></div>
         <div class="legend">
           <span class="leg-item"><span class="mini-dot" style="background:var(--red)"></span>Family</span>
-          <span class="leg-item"><span class="mini-dot" style="background:var(--green)"></span>Mama</span>
-          <span class="leg-item"><span class="mini-dot" style="background:var(--blue)"></span>Kai</span>
-          <span class="leg-item"><span class="mini-dot" style="background:var(--amber)"></span>Hud</span>
-          <span class="leg-item"><span class="mini-dot" style="background:var(--accent)"></span>Ayah</span>
+          <span class="leg-item"><span class="mini-dot" style="background:var(--green)"></span>Ibu</span>
+          <span class="leg-item"><span class="mini-dot" style="background:var(--blue)"></span>Ajmal</span>
+          <span class="leg-item"><span class="mini-dot" style="background:var(--amber)"></span>Qaiser</span>
+          <span class="leg-item"><span class="mini-dot" style="background:var(--accent)"></span>Abah</span>
         </div>
       </div>
 
@@ -416,10 +416,10 @@
           <input type="text" id="evTitleInp" placeholder="Acara / temujanji / peringatan...">
           <select id="evWhoSel" style="max-width:105px;">
             <option value="Family">Family</option>
-            <option value="Mama">Mama</option>
-            <option value="Kai">Kai</option>
-            <option value="Hud">Hud</option>
-            <option value="Ayah">Ayah</option>
+            <option value="Ibu">Ibu</option>
+            <option value="Abah">Abah</option>
+            <option value="Ajmal">Ajmal</option>
+            <option value="Qaiser">Qaiser</option>
           </select>
           <button class="btn-main" onclick="addEvent()">Add</button>
         </div>
@@ -484,7 +484,7 @@
 
 <script>
   const STORE_KEY = 'rumahKitaHub_v1';
-  const MEMBER_COLORS = { Family: '#b84a39', Mama: '#4c8c6d', Kai: '#4d7ea8', Hud: '#d49b35', Ayah: '#c46d49' };
+  const MEMBER_COLORS = { Family: '#b84a39', Ibu: '#4c8c6d', Ajmal: '#4d7ea8', Qaiser: '#d49b35', Abah: '#c46d49' };
 
   let db = JSON.parse(localStorage.getItem(STORE_KEY)) || {
     page: 'home',
@@ -529,7 +529,7 @@
   function updateClock() {
     const now = new Date();
     const hr = now.getHours();
-    const greet = hr < 12 ? 'Selamat pagi, Mama' : hr < 14 ? 'Selamat tengah hari, Mama' : hr < 19 ? 'Selamat petang, Mama' : 'Selamat malam, Mama';
+    const greet = hr < 12 ? 'Selamat pagi, Ibu' : hr < 14 ? 'Selamat tengah hari, Ibu' : hr < 19 ? 'Selamat petang, Ibu' : 'Selamat malam, Ibu';
     document.getElementById('greetTxt').innerText = greet;
     document.getElementById('clockBig').innerText = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
     const enDay = now.toLocaleDateString('en-US', { weekday: 'long' });
@@ -645,13 +645,13 @@
   function seedSampleData() {
     db.notes = [{ txt: 'Jangan lupa ambil barang & semak stok', time: '08:15' }];
     db.chores = [
-      { title: 'Kemas mainan', assignee: 'Hud', pts: 1, done: false },
-      { title: 'Sapu ruang tamu', assignee: 'Kai', pts: 1, done: true },
-      { title: 'Sediakan sarapan', assignee: 'Mama', pts: 1.5, done: true }
+      { title: 'Kemas mainan', assignee: 'Qaiser', pts: 1, done: false },
+      { title: 'Sapu ruang tamu', assignee: 'Ajmal', pts: 1, done: true },
+      { title: 'Sediakan sarapan', assignee: 'Ibu', pts: 1.5, done: true }
     ];
     db.budgets = { Household: 2500, Mine: 800, Shared: 1500 };
     db.moneyEntries = [
-      { scope: 'Household', kind: 'Chip-in', amt: 1500, desc: 'Ayah chip-in', date: '02 Dis' },
+      { scope: 'Household', kind: 'Chip-in', amt: 1500, desc: 'Abah chip-in', date: '02 Dis' },
       { scope: 'Household', kind: 'Spent', amt: 240, desc: 'Barang dapur & bahan masak', date: '02 Dis' }
     ];
     saveDb();
@@ -694,16 +694,16 @@
 
     // Chores page
     ['todo', 'done', 'rewards'].forEach(t => document.getElementById('cTab-' + t).classList.toggle('active', db.choreTab === t));
-    const members = ['Everyone', 'Mama', 'Kai', 'Hud', 'Ayah'];
+    const members = ['Everyone', 'Ibu', 'Ajmal', 'Qaiser', 'Abah'];
     document.getElementById('choreMemberChips').innerHTML = members.map(m => {
       const col = MEMBER_COLORS[m] || '#8c7a70';
       const av = m === 'Everyone' ? '' : `<span class="dot-av" style="background:${col}">${m[0]}</span>`;
       return `<button class="m-chip ${db.choreFilter === m ? 'active' : ''}" onclick="setChoreFilter('${m}')">${av}${m}</button>`;
     }).join('');
 
-    const ptsByPerson = { Mama: 0, Kai: 0, Hud: 0, Ayah: 0 };
+    const ptsByPerson = { Ibu: 0, Ajmal: 0, Qaiser: 0, Abah: 0 };
     db.chores.filter(c => c.done).forEach(c => { ptsByPerson[c.assignee] = (ptsByPerson[c.assignee] || 0) + c.pts; });
-    document.getElementById('pointsGrid').innerHTML = ['Mama', 'Kai', 'Hud', 'Ayah'].map(p => `
+    document.getElementById('pointsGrid').innerHTML = ['Ibu', 'Ajmal', 'Qaiser', 'Abah'].map(p => `
       <div class="pt-box">
         <span class="dot-av" style="background:${MEMBER_COLORS[p]}; width:28px; height:28px; font-size:0.85rem;">${p[0]}</span>
         <div><div class="pt-val">${ptsByPerson[p]}</div><div class="pt-lbl">${p}</div></div>
@@ -770,7 +770,7 @@
     const firstDay = new Date(db.calYear, db.calMonth, 1);
     const lastDate = new Date(db.calYear, db.calMonth + 1, 0).getDate();
     document.getElementById('calMonthTitle').innerText = firstDay.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-    const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+    const startOffset = (firstDay.getDay() + 6) % 7;
     const todayIso = new Date().toISOString().slice(0, 10);
 
     let gridHtml = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<div class="cal-dow">${d}</div>`).join('');
