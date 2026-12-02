@@ -3,136 +3,808 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Planner & Bajet Saya</title>
+<title>Rumah Kita — Family Hub</title>
 <style>
+  :root {
+    --bg: #f6efe9;
+    --card: #fffdfb;
+    --ink: #3b2f2a;
+    --muted: #8c7a70;
+    --accent: #c46d49;
+    --accent-dark: #a55231;
+    --accent-soft: #f3dfd5;
+    --border: #eadfd7;
+    --green: #4c8c6d;
+    --blue: #4d7ea8;
+    --amber: #d49b35;
+    --red: #b84a39;
+  }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { margin: 0; background: #f3f4f6; color: #1f2937; padding: 16px; max-width: 500px; margin: auto; }
-  h1 { font-size: 1.4rem; text-align: center; color: #111827; margin-bottom: 16px; }
-  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-  h2 { font-size: 1.1rem; margin-top: 0; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
-  .row { display: flex; gap: 8px; margin-bottom: 10px; }
-  input, select, button { padding: 10px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 0.95rem; }
-  input { flex: 1; }
-  button { background: #2563eb; color: white; border: none; font-weight: 600; cursor: pointer; }
-  button:active { opacity: 0.85; }
-  .del-btn { background: #ef4444; padding: 4px 10px; font-size: 0.8rem; border-radius: 6px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    max-width: 480px;
+    margin: auto;
+    padding-bottom: 84px;
+  }
+  .header-banner {
+    background: var(--accent);
+    color: #fff;
+    padding: 16px 18px 26px;
+    border-bottom-left-radius: 26px;
+    border-bottom-right-radius: 26px;
+  }
+  .top-row { display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-size: 1.05rem; font-weight: 700; }
+  .pills-top { display: flex; gap: 6px; align-items: center; }
+  .pill-top {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    border: none;
+    border-radius: 99px;
+    padding: 5px 10px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .page-h1 { font-size: 1.65rem; font-weight: 800; margin: 10px 0 2px; }
+  .page-sub { font-size: 0.85rem; opacity: 0.92; }
+
+  .container { padding: 14px 16px 0; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 15px;
+    margin-bottom: 13px;
+    box-shadow: 0 2px 10px rgba(59,47,42,0.04);
+  }
+  .clock-card { text-align: center; padding: 14px; }
+  .greet { font-size: 0.86rem; color: var(--accent); font-weight: 700; }
+  .time-big { font-size: 2.5rem; font-weight: 800; letter-spacing: -1px; margin: 2px 0; }
+  .day-line { font-size: 0.92rem; font-weight: 700; }
+  .date-line { font-size: 0.84rem; color: var(--muted); }
+  .tz-line { font-size: 0.7rem; color: var(--muted); letter-spacing: 1px; margin-top: 4px; }
+
+  .sec-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .sec-title { font-size: 1rem; font-weight: 700; margin: 0; }
+  .sec-link { font-size: 0.78rem; color: var(--accent); font-weight: 700; background: none; border: none; cursor: pointer; padding: 0; }
+
+  .seg-bar {
+    display: flex;
+    gap: 6px;
+    background: var(--accent-soft);
+    padding: 5px;
+    border-radius: 14px;
+    margin-bottom: 13px;
+  }
+  .seg-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.82rem;
+    padding: 8px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .seg-btn.active { background: var(--card); color: var(--ink); box-shadow: 0 2px 6px rgba(59,47,42,0.08); }
+
+  .member-chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
+  .m-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 99px;
+    padding: 6px 11px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .m-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .dot-av { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; color: #fff; }
+
+  .row { display: flex; gap: 7px; margin-bottom: 9px; }
+  input, select, button.btn-main {
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    padding: 9px 11px;
+    font-size: 0.88rem;
+    background: #fff;
+    color: var(--ink);
+  }
+  input, select { flex: 1; min-width: 0; }
+  button.btn-main {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-del {
+    background: #fbeae7;
+    color: var(--red);
+    border: none;
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
   ul { list-style: none; padding: 0; margin: 0; }
-  li { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f3f4f6; }
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 0.89rem;
+  }
   li:last-child { border-bottom: none; }
-  .done { text-decoration: line-through; color: #9ca3af; }
-  .summary { display: flex; justify-content: space-between; background: #eff6ff; padding: 12px; border-radius: 10px; margin-bottom: 12px; font-weight: 600; }
-  .badge { font-size: 0.75rem; background: #e5e7eb; padding: 2px 8px; border-radius: 12px; margin-right: 6px; }
+  .done { text-decoration: line-through; color: var(--muted); }
+
+  .pot-hero {
+    background: linear-gradient(145deg, var(--accent), var(--accent-dark));
+    color: #fff;
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 13px;
+  }
+  .pot-amt { font-size: 1.9rem; font-weight: 800; margin: 4px 0 10px; }
+  .bar-track { height: 9px; background: rgba(255,255,255,0.25); border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+  .bar-fill { height: 100%; background: #fff; border-radius: 99px; transition: width 0.25s; }
+  .pot-meta { display: flex; justify-content: space-between; font-size: 0.78rem; }
+  .tag-pill {
+    font-size: 0.72rem;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-weight: 700;
+    margin-right: 5px;
+  }
+
+  .points-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .pt-box { background: #fbf6f2; border: 1px solid var(--border); border-radius: 14px; padding: 10px; display: flex; align-items: center; gap: 10px; }
+  .pt-val { font-size: 1.2rem; font-weight: 800; }
+  .pt-lbl { font-size: 0.78rem; color: var(--muted); }
+
+  .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .cal-nav { background: var(--accent-soft); color: var(--accent); border: none; border-radius: 10px; padding: 6px 12px; font-weight: 700; cursor: pointer; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal-dow { font-size: 0.74rem; font-weight: 700; color: var(--muted); padding-bottom: 6px; }
+  .cal-day {
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 7px 2px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 40px;
+    background: #fff;
+  }
+  .cal-day.today { background: var(--accent); color: #fff; }
+  .cal-day.selected:not(.today) { border-color: var(--accent); background: var(--accent-soft); }
+  .dots-row { display: flex; justify-content: center; gap: 2px; margin-top: 2px; }
+  .mini-dot { width: 5px; height: 5px; border-radius: 50%; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.76rem; color: var(--muted); margin-top: 10px; }
+  .leg-item { display: inline-flex; align-items: center; gap: 4px; }
+
+  .fab {
+    position: fixed;
+    right: max(18px, calc(50% - 220px));
+    bottom: 78px;
+    width: 52px;
+    height: 52px;
+    border-radius: 18px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    font-size: 1.6rem;
+    font-weight: 500;
+    box-shadow: 0 6px 18px rgba(165,82,49,0.35);
+    cursor: pointer;
+    z-index: 20;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    padding: 7px 4px 10px;
+    z-index: 15;
+  }
+  .nav-item {
+    background: none;
+    border: none;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 10px;
+  }
+  .nav-item.active { color: var(--accent); background: var(--accent-soft); }
+  .nav-ico { font-size: 1.05rem; }
+  .hidden-amt .maskable { filter: blur(6px); user-select: none; }
 </style>
 </head>
 <body>
 
-<h1>📅 Planner & Perbelanjaan</h1>
-
-<!-- BAHAGIAN BAJET & PERBELANJAAN -->
-<div class="card">
-  <h2>💰 Perbelanjaan Bulanan</h2>
-  <div class="row">
-    <input type="number" id="budgetInput" placeholder="Tetapkan Bajet Bulanan (RM)">
-    <button onclick="setBudget()">Set</button>
+<div class="header-banner" id="topBanner">
+  <div class="top-row">
+    <div class="brand">Rumah Kita</div>
+    <div class="pills-top">
+      <button class="pill-top" onclick="togglePrivacy()" title="Sembunyi/Papar angka">👁</button>
+      <button class="pill-top" onclick="switchPage('money')">Household</button>
+    </div>
   </div>
-  <div class="summary">
-    <div>Belanja: <span id="totalExp">RM 0.00</span></div>
-    <div>Baki: <span id="balance">RM 0.00</span></div>
-  </div>
-  <div class="row">
-    <select id="expCat">
-      <option value="Dapur & Makan">Dapur & Makan</option>
-      <option value="Rumah & Utiliti">Rumah & Utiliti</option>
-      <option value="Anak & Keluarga">Anak & Keluarga</option>
-      <option value="Pengangkutan">Pengangkutan</option>
-      <option value="Lain-lain">Lain-lain</option>
-    </select>
-    <input type="number" id="expAmt" placeholder="RM">
-  </div>
-  <div class="row">
-    <input type="text" id="expDesc" placeholder="Catatan (cth: Barang dapur)">
-    <button onclick="addExpense()">Tambah</button>
-  </div>
-  <ul id="expList"></ul>
+  <div class="page-h1" id="bannerTitle">Today</div>
+  <div class="page-sub" id="bannerSub">Everything for the family, at a glance</div>
 </div>
 
-<!-- BAHAGIAN PLANNER TUGASAN -->
-<div class="card">
-  <h2>✅ Tugasan & Jadual Hari Ini</h2>
-  <div class="row">
-    <input type="text" id="taskInput" placeholder="Tulis tugasan baru...">
-    <button onclick="addTask()">Tambah</button>
+<div class="container" id="mainContainer">
+
+  <!-- 1. HOME (TODAY) -->
+  <div class="page active" id="page-home">
+    <div class="card clock-card">
+      <div class="greet" id="greetTxt">Selamat pagi</div>
+      <div class="time-big" id="clockBig">--:--</div>
+      <div class="day-line" id="dayLine">Hari</div>
+      <div class="date-line" id="dateLine">Tarikh</div>
+      <div class="tz-line">MALAYSIA TIME</div>
+    </div>
+
+    <div class="card">
+      <div class="sec-row">
+        <h2 class="sec-title">Notes for each other</h2>
+        <span class="sec-link">+ Leave a note</span>
+      </div>
+      <div class="row">
+        <input type="text" id="noteInp" placeholder='Cth: "Dah beli susu" atau "Jangan lupa ambil pukul 1"'>
+        <button class="btn-main" onclick="addNote()">Post</button>
+      </div>
+      <ul id="noteUl"></ul>
+    </div>
+
+    <div class="card">
+      <div class="sec-row">
+        <h2 class="sec-title">Your chores today</h2>
+        <button class="sec-link" onclick="switchPage('chores')">All chores</button>
+      </div>
+      <ul id="todayChoresUl"></ul>
+    </div>
   </div>
-  <ul id="taskList"></ul>
+
+  <!-- 2. CHORES -->
+  <div class="page" id="page-chores">
+    <div class="seg-bar">
+      <button class="seg-btn active" id="cTab-todo" onclick="setChoreTab('todo')">To do</button>
+      <button class="seg-btn" id="cTab-done" onclick="setChoreTab('done')">Done</button>
+      <button class="seg-btn" id="cTab-rewards" onclick="setChoreTab('rewards')">Rewards</button>
+    </div>
+
+    <div class="member-chips" id="choreMemberChips"></div>
+
+    <div class="card">
+      <div class="sec-row"><h2 class="sec-title">Points this week</h2><span class="sec-link">Resets weekly</span></div>
+      <div class="points-grid" id="pointsGrid"></div>
+    </div>
+
+    <div class="card" id="choreFormCard">
+      <div class="sec-row"><h2 class="sec-title">Tambah Tugasan</h2></div>
+      <div class="row">
+        <input type="text" id="choreTitleInp" placeholder="Cth: Kemas mainan / Sapu lantai">
+        <select id="choreAssigneeSel" style="max-width:110px;">
+          <option value="Mama">Mama</option>
+          <option value="Ayah">Ayah</option>
+          <option value="Kai">Kai</option>
+          <option value="Hud">Hud</option>
+        </select>
+      </div>
+      <div class="row">
+        <input type="number" id="chorePtsInp" placeholder="Mata (cth: 1)" step="0.5" value="1" style="max-width:110px;">
+        <button class="btn-main" onclick="addChore()">Tambah Chore</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-row"><h2 class="sec-title" id="choreListTitle">Senarai Tugasan</h2></div>
+      <ul id="choreListUl"></ul>
+    </div>
+  </div>
+
+  <!-- 3. MONEY -->
+  <div class="page" id="page-money">
+    <div class="pot-hero">
+      <div style="font-size:0.8rem; opacity:0.9;">Household pot • <span id="moneyMonthTxt"></span></div>
+      <div class="pot-amt maskable" id="potBalTxt">RM 0.00</div>
+      <div class="bar-track"><div class="bar-fill" id="potBarFill" style="width:0%"></div></div>
+      <div class="pot-meta">
+        <span class="maskable">Budget: <strong id="potBudgetVal">RM 0</strong></span>
+        <span class="maskable">Spent: <strong id="potSpentVal">RM 0</strong></span>
+        <span class="maskable">Chip-ins: <strong id="potChipVal">RM 0</strong></span>
+      </div>
+    </div>
+
+    <div class="seg-bar">
+      <button class="seg-btn active" id="mSub-budget" onclick="setMoneySub('budget')">Budget</button>
+      <button class="seg-btn" id="mSub-commitments" onclick="setMoneySub('commitments')">Commitments</button>
+      <button class="seg-btn" id="mSub-savings" onclick="setMoneySub('savings')">Savings</button>
+      <button class="seg-btn" id="mSub-pockets" onclick="setMoneySub('pockets')">Pockets</button>
+    </div>
+
+    <div class="member-chips" id="moneyScopeChips"></div>
+
+    <div class="card">
+      <div class="sec-row"><h2 class="sec-title">Tetapkan Bajet (<span id="curScopeLbl">Household</span>)</h2></div>
+      <div class="row">
+        <input type="number" id="moneyBudgetInp" placeholder="Bajet bulanan (RM)">
+        <button class="btn-main" onclick="saveMoneyBudget()">Simpan</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-row"><h2 class="sec-title">Catat Perbelanjaan / Chip-in</h2></div>
+      <div class="row">
+        <select id="moneyTypeSel">
+          <option value="Spent">Spent (Belanja)</option>
+          <option value="Commitment">Commitment</option>
+          <option value="Chip-in">Chip-in (Sumbangan)</option>
+          <option value="Saving">Saving</option>
+        </select>
+        <input type="number" id="moneyAmtInp" placeholder="Jumlah RM">
+      </div>
+      <div class="row">
+        <input type="text" id="moneyDescInp" placeholder="Butiran (cth: Barang dapur / Bil / Mama chip-in)">
+        <button class="btn-main" onclick="addMoneyEntry()">Catat</button>
+      </div>
+      <ul id="moneyListUl"></ul>
+    </div>
+  </div>
+
+  <!-- 4. PLAN (CALENDAR, MEALS, LISTS) -->
+  <div class="page" id="page-plan">
+    <div class="seg-bar">
+      <button class="seg-btn active" id="pTab-calendar" onclick="setPlanTab('calendar')">Calendar</button>
+      <button class="seg-btn" id="pTab-meals" onclick="setPlanTab('meals')">Meals</button>
+      <button class="seg-btn" id="pTab-lists" onclick="setPlanTab('lists')">Lists</button>
+    </div>
+
+    <div id="plan-calendar">
+      <div class="card">
+        <div class="cal-head">
+          <button class="cal-nav" onclick="changeMonth(-1)">‹</button>
+          <strong id="calMonthTitle">December 2026</strong>
+          <button class="cal-nav" onclick="changeMonth(1)">›</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="legend">
+          <span class="leg-item"><span class="mini-dot" style="background:var(--red)"></span>Family</span>
+          <span class="leg-item"><span class="mini-dot" style="background:var(--green)"></span>Mama</span>
+          <span class="leg-item"><span class="mini-dot" style="background:var(--blue)"></span>Kai</span>
+          <span class="leg-item"><span class="mini-dot" style="background:var(--amber)"></span>Hud</span>
+          <span class="leg-item"><span class="mini-dot" style="background:var(--accent)"></span>Ayah</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-row"><h2 class="sec-title">Jadual Tarikh: <span id="selectedDateLbl">-</span></h2></div>
+        <div class="row">
+          <input type="text" id="evTitleInp" placeholder="Acara / temujanji / peringatan...">
+          <select id="evWhoSel" style="max-width:105px;">
+            <option value="Family">Family</option>
+            <option value="Mama">Mama</option>
+            <option value="Kai">Kai</option>
+            <option value="Hud">Hud</option>
+            <option value="Ayah">Ayah</option>
+          </select>
+          <button class="btn-main" onclick="addEvent()">Add</button>
+        </div>
+        <ul id="evListUl"></ul>
+      </div>
+    </div>
+
+    <div id="plan-meals" style="display:none;">
+      <div class="card">
+        <div class="sec-row"><h2 class="sec-title">Perancang Menu Masakan</h2></div>
+        <div class="row">
+          <select id="mealSlotSel" style="max-width:120px;">
+            <option value="Sarapan">Sarapan</option>
+            <option value="Tengah Hari">Tengah Hari</option>
+            <option value="Minum Petang">Minum Petang</option>
+            <option value="Malam">Malam</option>
+          </select>
+          <input type="text" id="mealMenuInp" placeholder="Cth: Nasi lemak / Lempeng / Cekodok...">
+          <button class="btn-main" onclick="addMeal()">Simpan</button>
+        </div>
+        <ul id="mealListUl"></ul>
+      </div>
+    </div>
+
+    <div id="plan-lists" style="display:none;">
+      <div class="card">
+        <div class="sec-row"><h2 class="sec-title">Senarai Semak / Barang Dapur</h2></div>
+        <div class="row">
+          <input type="text" id="listItemInp" placeholder="Tambah item senarai...">
+          <button class="btn-main" onclick="addListItem()">Tambah</button>
+        </div>
+        <ul id="listItemsUl"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. MORE -->
+  <div class="page" id="page-more">
+    <div class="card">
+      <div class="sec-row"><h2 class="sec-title">Tetapan & Data Keluarga</h2></div>
+      <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
+        Semua catatan, tugasan, perbelanjaan, dan jadual disimpan secara automatik pada peranti ini.
+      </p>
+      <div class="row">
+        <button class="btn-main" onclick="seedSampleData()">Isi Contoh Data</button>
+        <button class="btn-del" style="padding:10px 12px;" onclick="resetAllData()">Kosongkan Data</button>
+      </div>
+    </div>
+  </div>
+
 </div>
+
+<button class="fab" onclick="quickFab()" title="Tambah pantas">+</button>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-home" onclick="switchPage('home')"><span class="nav-ico">🏠</span>Home</button>
+  <button class="nav-item" id="nav-chores" onclick="switchPage('chores')"><span class="nav-ico">☑️</span>Chores</button>
+  <button class="nav-item" id="nav-money" onclick="switchPage('money')"><span class="nav-ico">📷</span>Money</button>
+  <button class="nav-item" id="nav-plan" onclick="switchPage('plan')"><span class="nav-ico">📅</span>Plan</button>
+  <button class="nav-item" id="nav-more" onclick="switchPage('more')"><span class="nav-ico">•••</span>More</button>
+</nav>
 
 <script>
-  let tasks = JSON.parse(localStorage.getItem('myTasks')) || [];
-  let expenses = JSON.parse(localStorage.getItem('myExpenses')) || [];
-  let budget = parseFloat(localStorage.getItem('myBudget')) || 0;
+  const STORE_KEY = 'rumahKitaHub_v1';
+  const MEMBER_COLORS = { Family: '#b84a39', Mama: '#4c8c6d', Kai: '#4d7ea8', Hud: '#d49b35', Ayah: '#c46d49' };
 
-  function saveData() {
-    localStorage.setItem('myTasks', JSON.stringify(tasks));
-    localStorage.setItem('myExpenses', JSON.stringify(expenses));
-    localStorage.setItem('myBudget', budget);
+  let db = JSON.parse(localStorage.getItem(STORE_KEY)) || {
+    page: 'home',
+    choreTab: 'todo',
+    choreFilter: 'Everyone',
+    moneySub: 'budget',
+    moneyScope: 'Household',
+    planTab: 'calendar',
+    calYear: new Date().getFullYear(),
+    calMonth: new Date().getMonth(),
+    selectedDate: new Date().toISOString().slice(0, 10),
+    notes: [],
+    chores: [],
+    budgets: { Household: 0, Mine: 0, Shared: 0 },
+    moneyEntries: [],
+    events: {},
+    meals: [],
+    lists: []
+  };
+
+  function saveDb() {
+    localStorage.setItem(STORE_KEY, JSON.stringify(db));
     render();
   }
 
-  function setBudget() {
-    const val = parseFloat(document.getElementById('budgetInput').value);
-    if (!isNaN(val)) { budget = val; saveData(); }
+  function togglePrivacy() {
+    document.getElementById('mainContainer').classList.toggle('hidden-amt');
   }
 
-  function addExpense() {
-    const cat = document.getElementById('expCat').value;
-    const desc = document.getElementById('expDesc').value.trim();
-    const amt = parseFloat(document.getElementById('expAmt').value);
-    if (!desc || isNaN(amt)) return;
-    expenses.unshift({ cat, desc, amt, date: new Date().toLocaleDateString('ms-MY') });
-    document.getElementById('expDesc').value = '';
-    document.getElementById('expAmt').value = '';
-    saveData();
+  function switchPage(p) {
+    db.page = p;
+    saveDb();
   }
 
-  function delExpense(i) { expenses.splice(i, 1); saveData(); }
-
-  function addTask() {
-    const text = document.getElementById('taskInput').value.trim();
-    if (!text) return;
-    tasks.unshift({ text, done: false });
-    document.getElementById('taskInput').value = '';
-    saveData();
+  function quickFab() {
+    if (db.page === 'home') { switchPage('chores'); }
+    else if (db.page === 'chores') { document.getElementById('choreTitleInp').focus(); }
+    else if (db.page === 'money') { document.getElementById('moneyDescInp').focus(); }
+    else if (db.page === 'plan') { document.getElementById('evTitleInp').focus(); }
   }
 
-  function toggleTask(i) { tasks[i].done = !tasks[i].done; saveData(); }
-  function delTask(i) { tasks.splice(i, 1); saveData(); }
+  function updateClock() {
+    const now = new Date();
+    const hr = now.getHours();
+    const greet = hr < 12 ? 'Selamat pagi, Mama' : hr < 14 ? 'Selamat tengah hari, Mama' : hr < 19 ? 'Selamat petang, Mama' : 'Selamat malam, Mama';
+    document.getElementById('greetTxt').innerText = greet;
+    document.getElementById('clockBig').innerText = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    const enDay = now.toLocaleDateString('en-US', { weekday: 'long' });
+    const msDay = now.toLocaleDateString('ms-MY', { weekday: 'long' });
+    document.getElementById('dayLine').innerText = `${enDay} ${msDay.charAt(0).toUpperCase() + msDay.slice(1)}`;
+    document.getElementById('dateLine').innerText = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  // Notes
+  function addNote() {
+    const el = document.getElementById('noteInp');
+    const txt = el.value.trim();
+    if (!txt) return;
+    db.notes.unshift({ txt, time: new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' }) });
+    el.value = '';
+    saveDb();
+  }
+  function delNote(i) { db.notes.splice(i, 1); saveDb(); }
+
+  // Chores
+  function setChoreTab(t) { db.choreTab = t; saveDb(); }
+  function setChoreFilter(m) { db.choreFilter = m; saveDb(); }
+
+  function addChore() {
+    const title = document.getElementById('choreTitleInp').value.trim();
+    const assignee = document.getElementById('choreAssigneeSel').value;
+    const pts = parseFloat(document.getElementById('chorePtsInp').value) || 1;
+    if (!title) return;
+    db.chores.unshift({ title, assignee, pts, done: false });
+    document.getElementById('choreTitleInp').value = '';
+    saveDb();
+  }
+  function toggleChoreDone(idx) { db.chores[idx].done = !db.chores[idx].done; saveDb(); }
+  function delChore(idx) { db.chores.splice(idx, 1); saveDb(); }
+
+  // Money
+  function setMoneySub(s) { db.moneySub = s; saveDb(); }
+  function setMoneyScope(sc) { db.moneyScope = sc; saveDb(); }
+
+  function saveMoneyBudget() {
+    const v = parseFloat(document.getElementById('moneyBudgetInp').value);
+    if (!isNaN(v) && v >= 0) {
+      db.budgets[db.moneyScope] = v;
+      saveDb();
+    }
+  }
+
+  function addMoneyEntry() {
+    const kind = document.getElementById('moneyTypeSel').value;
+    const amt = parseFloat(document.getElementById('moneyAmtInp').value);
+    const desc = document.getElementById('moneyDescInp').value.trim();
+    if (!desc || isNaN(amt) || amt <= 0) return;
+    db.moneyEntries.unshift({
+      scope: db.moneyScope,
+      kind,
+      amt,
+      desc,
+      date: new Date().toLocaleDateString('ms-MY', { day: '2-digit', month: 'short' })
+    });
+    document.getElementById('moneyAmtInp').value = '';
+    document.getElementById('moneyDescInp').value = '';
+    saveDb();
+  }
+  function delMoneyEntry(i) { db.moneyEntries.splice(i, 1); saveDb(); }
+
+  // Plan (Calendar, Meals, Lists)
+  function setPlanTab(pt) { db.planTab = pt; saveDb(); }
+  function changeMonth(delta) {
+    let m = db.calMonth + delta;
+    let y = db.calYear;
+    if (m < 0) { m = 11; y--; }
+    if (m > 11) { m = 0; y++; }
+    db.calMonth = m;
+    db.calYear = y;
+    saveDb();
+  }
+  function selectDate(isoStr) { db.selectedDate = isoStr; saveDb(); }
+
+  function addEvent() {
+    const title = document.getElementById('evTitleInp').value.trim();
+    const who = document.getElementById('evWhoSel').value;
+    if (!title) return;
+    if (!db.events[db.selectedDate]) db.events[db.selectedDate] = [];
+    db.events[db.selectedDate].push({ title, who });
+    document.getElementById('evTitleInp').value = '';
+    saveDb();
+  }
+  function delEvent(isoStr, i) {
+    db.events[isoStr].splice(i, 1);
+    saveDb();
+  }
+
+  function addMeal() {
+    const slot = document.getElementById('mealSlotSel').value;
+    const menu = document.getElementById('mealMenuInp').value.trim();
+    if (!menu) return;
+    db.meals.unshift({ slot, menu });
+    document.getElementById('mealMenuInp').value = '';
+    saveDb();
+  }
+  function delMeal(i) { db.meals.splice(i, 1); saveDb(); }
+
+  function addListItem() {
+    const item = document.getElementById('listItemInp').value.trim();
+    if (!item) return;
+    db.lists.unshift({ item, checked: false });
+    document.getElementById('listItemInp').value = '';
+    saveDb();
+  }
+  function toggleListItem(i) { db.lists[i].checked = !db.lists[i].checked; saveDb(); }
+  function delListItem(i) { db.lists.splice(i, 1); saveDb(); }
+
+  function seedSampleData() {
+    db.notes = [{ txt: 'Jangan lupa ambil barang & semak stok', time: '08:15' }];
+    db.chores = [
+      { title: 'Kemas mainan', assignee: 'Hud', pts: 1, done: false },
+      { title: 'Sapu ruang tamu', assignee: 'Kai', pts: 1, done: true },
+      { title: 'Sediakan sarapan', assignee: 'Mama', pts: 1.5, done: true }
+    ];
+    db.budgets = { Household: 2500, Mine: 800, Shared: 1500 };
+    db.moneyEntries = [
+      { scope: 'Household', kind: 'Chip-in', amt: 1500, desc: 'Ayah chip-in', date: '02 Dis' },
+      { scope: 'Household', kind: 'Spent', amt: 240, desc: 'Barang dapur & bahan masak', date: '02 Dis' }
+    ];
+    saveDb();
+  }
+
+  function resetAllData() {
+    localStorage.removeItem(STORE_KEY);
+    location.reload();
+  }
 
   function render() {
-    document.getElementById('budgetInput').value = budget || '';
-    const total = expenses.reduce((sum, item) => sum + item.amt, 0);
-    document.getElementById('totalExp').innerText = 'RM ' + total.toFixed(2);
-    const bal = budget - total;
-    const balEl = document.getElementById('balance');
-    balEl.innerText = 'RM ' + bal.toFixed(2);
-    balEl.style.color = bal < 0 ? '#dc2626' : '#059669';
+    const bannerMeta = {
+      home: ['Today', 'Everything for the family, at a glance'],
+      chores: ['Chores', 'Who does what, and when'],
+      money: ['Money', 'Household pot & monthly tracking'],
+      plan: ['Plan', 'Family calendar and meals menu'],
+      more: ['More', 'Settings & family hub options']
+    };
+    document.getElementById('bannerTitle').innerText = bannerMeta[db.page][0];
+    document.getElementById('bannerSub').innerText = bannerMeta[db.page][1];
 
-    document.getElementById('expList').innerHTML = expenses.map((e, i) => `
-      <li>
-        <div><span class="badge">${e.cat}</span>${e.desc} <small style="color:#6b7280">(${e.date})</small></div>
-        <div><strong>RM ${e.amt.toFixed(2)}</strong> <button class="del-btn" onclick="delExpense(${i})">X</button></div>
-      </li>
+    ['home', 'chores', 'money', 'plan', 'more'].forEach(p => {
+      document.getElementById('page-' + p).classList.toggle('active', db.page === p);
+      document.getElementById('nav-' + p).classList.toggle('active', db.page === p);
+    });
+
+    // Notes
+    document.getElementById('noteUl').innerHTML = db.notes.length
+      ? db.notes.map((n, i) => `<li><div><strong>${n.txt}</strong> <small style="color:var(--muted)">• ${n.time}</small></div><button class="btn-del" onclick="delNote(${i})">X</button></li>`).join('')
+      : `<li style="color:var(--muted); font-size:0.84rem;">No notes yet. Leave one: "Dah beli susu", or a quick reminder.</li>`;
+
+    // Today chores preview
+    const openChores = db.chores.filter(c => !c.done);
+    document.getElementById('todayChoresUl').innerHTML = openChores.length
+      ? openChores.slice(0, 4).map(c => {
+          const realIdx = db.chores.indexOf(c);
+          return `<li><span onclick="toggleChoreDone(${realIdx})" style="cursor:pointer;">☐ <strong>${c.title}</strong> <small style="color:var(--muted)">(${c.assignee} • +${c.pts}pt)</small></span></li>`;
+        }).join('')
+      : `<li style="color:var(--muted); font-size:0.84rem;">Nothing for you today.</li>`;
+
+    // Chores page
+    ['todo', 'done', 'rewards'].forEach(t => document.getElementById('cTab-' + t).classList.toggle('active', db.choreTab === t));
+    const members = ['Everyone', 'Mama', 'Kai', 'Hud', 'Ayah'];
+    document.getElementById('choreMemberChips').innerHTML = members.map(m => {
+      const col = MEMBER_COLORS[m] || '#8c7a70';
+      const av = m === 'Everyone' ? '' : `<span class="dot-av" style="background:${col}">${m[0]}</span>`;
+      return `<button class="m-chip ${db.choreFilter === m ? 'active' : ''}" onclick="setChoreFilter('${m}')">${av}${m}</button>`;
+    }).join('');
+
+    const ptsByPerson = { Mama: 0, Kai: 0, Hud: 0, Ayah: 0 };
+    db.chores.filter(c => c.done).forEach(c => { ptsByPerson[c.assignee] = (ptsByPerson[c.assignee] || 0) + c.pts; });
+    document.getElementById('pointsGrid').innerHTML = ['Mama', 'Kai', 'Hud', 'Ayah'].map(p => `
+      <div class="pt-box">
+        <span class="dot-av" style="background:${MEMBER_COLORS[p]}; width:28px; height:28px; font-size:0.85rem;">${p[0]}</span>
+        <div><div class="pt-val">${ptsByPerson[p]}</div><div class="pt-lbl">${p}</div></div>
+      </div>
     `).join('');
 
-    document.getElementById('taskList').innerHTML = tasks.map((t, i) => `
-      <li>
-        <span onclick="toggleTask(${i})" class="${t.done ? 'done' : ''}" style="cursor:pointer; flex:1;">
-          ${t.done ? '☑️' : '⬜'} ${t.text}
-        </span>
-        <button class="del-btn" onclick="delTask(${i})">X</button>
-      </li>
+    const filteredChores = db.chores.filter(c => {
+      const matchTab = db.choreTab === 'done' ? c.done : !c.done;
+      const matchMem = db.choreFilter === 'Everyone' || c.assignee === db.choreFilter;
+      return matchTab && matchMem;
+    });
+
+    document.getElementById('choreListUl').innerHTML = filteredChores.length
+      ? filteredChores.map(c => {
+          const realIdx = db.chores.indexOf(c);
+          return `<li>
+            <span onclick="toggleChoreDone(${realIdx})" class="${c.done ? 'done' : ''}" style="cursor:pointer; flex:1;">
+              ${c.done ? '☑' : '☐'} <strong>${c.title}</strong> <small style="color:var(--muted)">• ${c.assignee} (+${c.pts}pt)</small>
+            </span>
+            <button class="btn-del" onclick="delChore(${realIdx})">X</button>
+          </li>`;
+        }).join('')
+      : `<li style="color:var(--muted); font-size:0.84rem;">Tiada tugasan dalam tab ini.</li>`;
+
+    // Money page
+    ['budget', 'commitments', 'savings', 'pockets'].forEach(s => document.getElementById('mSub-' + s).classList.toggle('active', db.moneySub === s));
+    document.getElementById('moneyScopeChips').innerHTML = ['Household', 'Mine', 'Shared'].map(sc => `
+      <button class="m-chip ${db.moneyScope === sc ? 'active' : ''}" onclick="setMoneyScope('${sc}')">${sc}</button>
     `).join('');
+    document.getElementById('curScopeLbl').innerText = db.moneyScope;
+    const mDate = new Date(db.calYear, db.calMonth, 1);
+    document.getElementById('moneyMonthTxt').innerText = mDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+    const bgt = db.budgets[db.moneyScope] || 0;
+    document.getElementById('moneyBudgetInp').value = bgt || '';
+    const scopeItems = db.moneyEntries.filter(e => e.scope === db.moneyScope);
+    const spent = scopeItems.filter(e => e.kind === 'Spent' || e.kind === 'Commitment').reduce((a, b) => a + b.amt, 0);
+    const chipIns = scopeItems.filter(e => e.kind === 'Chip-in').reduce((a, b) => a + b.amt, 0);
+    const rem = bgt - spent;
+    const pct = bgt > 0 ? Math.min(100, Math.round((spent / bgt) * 100)) : 0;
+
+    document.getElementById('potBalTxt').innerText = 'RM ' + rem.toFixed(2);
+    document.getElementById('potBudgetVal').innerText = 'RM ' + bgt.toFixed(0);
+    document.getElementById('potSpentVal').innerText = 'RM ' + spent.toFixed(0);
+    document.getElementById('potChipVal').innerText = 'RM ' + chipIns.toFixed(0);
+    document.getElementById('potBarFill').style.width = pct + '%';
+
+    document.getElementById('moneyListUl').innerHTML = scopeItems.length
+      ? scopeItems.map(e => {
+          const realIdx = db.moneyEntries.indexOf(e);
+          return `<li>
+            <div><span class="tag-pill">${e.kind}</span><strong>${e.desc}</strong> <small style="color:var(--muted)">(${e.date})</small></div>
+            <div style="display:flex; align-items:center; gap:6px;"><strong class="maskable">RM ${e.amt.toFixed(2)}</strong><button class="btn-del" onclick="delMoneyEntry(${realIdx})">X</button></div>
+          </li>`;
+        }).join('')
+      : `<li style="color:var(--muted); font-size:0.84rem;">Belum ada rekod untuk ${db.moneyScope}.</li>`;
+
+    // Plan page
+    ['calendar', 'meals', 'lists'].forEach(pt => {
+      document.getElementById('pTab-' + pt).classList.toggle('active', db.planTab === pt);
+      document.getElementById('plan-' + pt).style.display = db.planTab === pt ? 'block' : 'none';
+    });
+
+    const firstDay = new Date(db.calYear, db.calMonth, 1);
+    const lastDate = new Date(db.calYear, db.calMonth + 1, 0).getDate();
+    document.getElementById('calMonthTitle').innerText = firstDay.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+    const todayIso = new Date().toISOString().slice(0, 10);
+
+    let gridHtml = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<div class="cal-dow">${d}</div>`).join('');
+    for (let i = 0; i < startOffset; i++) gridHtml += `<div></div>`;
+    for (let d = 1; d <= lastDate; d++) {
+      const mm = String(db.calMonth + 1).padStart(2, '0');
+      const dd = String(d).padStart(2, '0');
+      const iso = `${db.calYear}-${mm}-${dd}`;
+      const evs = db.events[iso] || [];
+      const dots = evs.slice(0, 3).map(ev => `<span class="mini-dot" style="background:${MEMBER_COLORS[ev.who] || '#8c7a70'}"></span>`).join('');
+      const cls = ['cal-day'];
+      if (iso === todayIso) cls.push('today');
+      if (iso === db.selectedDate) cls.push('selected');
+      gridHtml += `<button class="${cls.join(' ')}" onclick="selectDate('${iso}')">${d}<div class="dots-row">${dots}</div></button>`;
+    }
+    document.getElementById('calGrid').innerHTML = gridHtml;
+    document.getElementById('selectedDateLbl').innerText = db.selectedDate;
+
+    const dayEvs = db.events[db.selectedDate] || [];
+    document.getElementById('evListUl').innerHTML = dayEvs.length
+      ? dayEvs.map((ev, i) => `<li><div><span class="tag-pill">${ev.who}</span><strong>${ev.title}</strong></div><button class="btn-del" onclick="delEvent('${db.selectedDate}', ${i})">X</button></li>`).join('')
+      : `<li style="color:var(--muted); font-size:0.84rem;">Tiada acara pada tarikh ini.</li>`;
+
+    document.getElementById('mealListUl').innerHTML = db.meals.length
+      ? db.meals.map((m, i) => `<li><div><span class="tag-pill">${m.slot}</span><strong>${m.menu}</strong></div><button class="btn-del" onclick="delMeal(${i})">X</button></li>`).join('')
+      : `<li style="color:var(--muted); font-size:0.84rem;">Belum ada menu ditambah.</li>`;
+
+    document.getElementById('listItemsUl').innerHTML = db.lists.length
+      ? db.lists.map((it, i) => `<li><span onclick="toggleListItem(${i})" class="${it.checked ? 'done' : ''}" style="cursor:pointer; flex:1;">${it.checked ? '☑' : '☐'} ${it.item}</span><button class="btn-del" onclick="delListItem(${i})">X</button></li>`).join('')
+      : `<li style="color:var(--muted); font-size:0.84rem;">Senarai kosong.</li>`;
   }
 
+  updateClock();
+  setInterval(updateClock, 15000);
   render();
 </script>
 </body>
