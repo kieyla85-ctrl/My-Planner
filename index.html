@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planner & Bajet Saya</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: #f3f4f6; color: #1f2937; padding: 16px; max-width: 500px; margin: auto; }
+  h1 { font-size: 1.4rem; text-align: center; color: #111827; margin-bottom: 16px; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  h2 { font-size: 1.1rem; margin-top: 0; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
+  .row { display: flex; gap: 8px; margin-bottom: 10px; }
+  input, select, button { padding: 10px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 0.95rem; }
+  input { flex: 1; }
+  button { background: #2563eb; color: white; border: none; font-weight: 600; cursor: pointer; }
+  button:active { opacity: 0.85; }
+  .del-btn { background: #ef4444; padding: 4px 10px; font-size: 0.8rem; border-radius: 6px; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f3f4f6; }
+  li:last-child { border-bottom: none; }
+  .done { text-decoration: line-through; color: #9ca3af; }
+  .summary { display: flex; justify-content: space-between; background: #eff6ff; padding: 12px; border-radius: 10px; margin-bottom: 12px; font-weight: 600; }
+  .badge { font-size: 0.75rem; background: #e5e7eb; padding: 2px 8px; border-radius: 12px; margin-right: 6px; }
+</style>
+</head>
+<body>
+
+<h1>📅 Planner & Perbelanjaan</h1>
+
+<!-- BAHAGIAN BAJET & PERBELANJAAN -->
+<div class="card">
+  <h2>💰 Perbelanjaan Bulanan</h2>
+  <div class="row">
+    <input type="number" id="budgetInput" placeholder="Tetapkan Bajet Bulanan (RM)">
+    <button onclick="setBudget()">Set</button>
+  </div>
+  <div class="summary">
+    <div>Belanja: <span id="totalExp">RM 0.00</span></div>
+    <div>Baki: <span id="balance">RM 0.00</span></div>
+  </div>
+  <div class="row">
+    <select id="expCat">
+      <option value="Dapur & Makan">Dapur & Makan</option>
+      <option value="Rumah & Utiliti">Rumah & Utiliti</option>
+      <option value="Anak & Keluarga">Anak & Keluarga</option>
+      <option value="Pengangkutan">Pengangkutan</option>
+      <option value="Lain-lain">Lain-lain</option>
+    </select>
+    <input type="number" id="expAmt" placeholder="RM">
+  </div>
+  <div class="row">
+    <input type="text" id="expDesc" placeholder="Catatan (cth: Barang dapur)">
+    <button onclick="addExpense()">Tambah</button>
+  </div>
+  <ul id="expList"></ul>
+</div>
+
+<!-- BAHAGIAN PLANNER TUGASAN -->
+<div class="card">
+  <h2>✅ Tugasan & Jadual Hari Ini</h2>
+  <div class="row">
+    <input type="text" id="taskInput" placeholder="Tulis tugasan baru...">
+    <button onclick="addTask()">Tambah</button>
+  </div>
+  <ul id="taskList"></ul>
+</div>
+
+<script>
+  let tasks = JSON.parse(localStorage.getItem('myTasks')) || [];
+  let expenses = JSON.parse(localStorage.getItem('myExpenses')) || [];
+  let budget = parseFloat(localStorage.getItem('myBudget')) || 0;
+
+  function saveData() {
+    localStorage.setItem('myTasks', JSON.stringify(tasks));
+    localStorage.setItem('myExpenses', JSON.stringify(expenses));
+    localStorage.setItem('myBudget', budget);
+    render();
+  }
+
+  function setBudget() {
+    const val = parseFloat(document.getElementById('budgetInput').value);
+    if (!isNaN(val)) { budget = val; saveData(); }
+  }
+
+  function addExpense() {
+    const cat = document.getElementById('expCat').value;
+    const desc = document.getElementById('expDesc').value.trim();
+    const amt = parseFloat(document.getElementById('expAmt').value);
+    if (!desc || isNaN(amt)) return;
+    expenses.unshift({ cat, desc, amt, date: new Date().toLocaleDateString('ms-MY') });
+    document.getElementById('expDesc').value = '';
+    document.getElementById('expAmt').value = '';
+    saveData();
+  }
+
+  function delExpense(i) { expenses.splice(i, 1); saveData(); }
+
+  function addTask() {
+    const text = document.getElementById('taskInput').value.trim();
+    if (!text) return;
+    tasks.unshift({ text, done: false });
+    document.getElementById('taskInput').value = '';
+    saveData();
+  }
+
+  function toggleTask(i) { tasks[i].done = !tasks[i].done; saveData(); }
+  function delTask(i) { tasks.splice(i, 1); saveData(); }
+
+  function render() {
+    document.getElementById('budgetInput').value = budget || '';
+    const total = expenses.reduce((sum, item) => sum + item.amt, 0);
+    document.getElementById('totalExp').innerText = 'RM ' + total.toFixed(2);
+    const bal = budget - total;
+    const balEl = document.getElementById('balance');
+    balEl.innerText = 'RM ' + bal.toFixed(2);
+    balEl.style.color = bal < 0 ? '#dc2626' : '#059669';
+
+    document.getElementById('expList').innerHTML = expenses.map((e, i) => `
+      <li>
+        <div><span class="badge">${e.cat}</span>${e.desc} <small style="color:#6b7280">(${e.date})</small></div>
+        <div><strong>RM ${e.amt.toFixed(2)}</strong> <button class="del-btn" onclick="delExpense(${i})">X</button></div>
+      </li>
+    `).join('');
+
+    document.getElementById('taskList').innerHTML = tasks.map((t, i) => `
+      <li>
+        <span onclick="toggleTask(${i})" class="${t.done ? 'done' : ''}" style="cursor:pointer; flex:1;">
+          ${t.done ? '☑️' : '⬜'} ${t.text}
+        </span>
+        <button class="del-btn" onclick="delTask(${i})">X</button>
+      </li>
+    `).join('');
+  }
+
+  render();
+</script>
+</body>
+</html>
